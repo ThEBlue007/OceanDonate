@@ -9,7 +9,7 @@
 ## System Architecture
 
 <!-- ลบรูปตัวอย่างบรรทัดล่างออก แล้วลากไฟล์รูปผังแนวนอน 16:9 ของคุณมาวางแทนได้เลย -->
-![Ocean Donate Architecture](./architecture.png)
+[![Architecture diagram of theblue007/oceandonate](https://gitdiagram.com/theblue007/oceandonate/diagram.png)](https://gitdiagram.com/theblue007/oceandonate?utm_source=readme&utm_medium=picture)
 
 ---
 
