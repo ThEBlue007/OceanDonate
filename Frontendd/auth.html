@@ -29,7 +29,8 @@
         
         /* Left Side (Branding) */
         .auth-left { flex: 1; padding: 50px; background: linear-gradient(135deg, rgba(58, 134, 255, 0.05), transparent); display: flex; flex-direction: column; justify-content: center; border-right: 1px solid var(--border); }
-        .auth-left h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 15px; letter-spacing: 1px; }
+        .auth-left h1 { font-size: 2.3rem; font-weight: 700; margin-bottom: 15px; letter-spacing: 1px; display: flex; align-items: center; gap: 12px; }
+        .auth-logo-img { width: 42px; height: 28px; object-fit: contain; border-radius: 8px; flex-shrink: 0; }
         .auth-left h1 span { color: var(--blue); }
         .auth-left p { color: var(--text); font-size: 1rem; line-height: 1.6; margin-bottom: 30px; }
         .feature-list { list-style: none; }
@@ -97,7 +98,7 @@
 
     <div class="auth-container">
         <div class="auth-left">
-            <h1>OCEAN<span>DONATE</span></h1>
+            <h1><img src="logo.png" alt="OceanDonate Logo" class="auth-logo-img">OCEAN<span>DONATE</span></h1>
             <p class="lang-el" data-th="แพลตฟอร์มรับโดเนทที่ดีที่สุดสำหรับสตรีมเมอร์ชาวไทย ฟรีค่าธรรมเนียม 100% พร้อมวิดเจ็ตแจ้งเตือนบนหน้าจอ OBS ที่ปรับแต่งได้ตามใจชอบ" data-en="The best donation platform for Thai streamers. 100% free fees with highly customizable OBS alerts.">แพลตฟอร์มรับโดเนทที่ดีที่สุดสำหรับสตรีมเมอร์ชาวไทย ฟรีค่าธรรมเนียม 100% พร้อมวิดเจ็ตแจ้งเตือนบนหน้าจอ OBS ที่ปรับแต่งได้ตามใจชอบ</p>
             <ul class="feature-list">
                 <li class="lang-el" data-th="<i class='fas fa-check-circle'></i> รับเงินเต็มจำนวน ผ่านระบบพร้อมเพย์และธนาคาร" data-en="<i class='fas fa-check-circle'></i> Receive full amounts via PromptPay and Bank transfer"><i class="fas fa-check-circle"></i> รับเงินเต็มจำนวน ผ่านระบบพร้อมเพย์และธนาคาร</li>

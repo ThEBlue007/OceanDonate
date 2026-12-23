@@ -23,7 +23,8 @@
         .bottom-right { bottom: -150px; right: -150px; background: #5BC0EB; }
 
         .simple-nav { padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); background: rgba(5, 8, 17, 0.5); backdrop-filter: blur(10px); }
-        .logo { font-weight: 700; font-size: 1.2rem; text-decoration: none; color: white; }
+        .logo { font-weight: 700; font-size: 1.2rem; text-decoration: none; color: white; display: inline-flex; align-items: center; gap: 10px; }
+        .logo-img { width: 32px; height: 22px; object-fit: contain; border-radius: 6px; flex-shrink: 0; }
         .logo span { color: var(--blue); }
         
         .donate-container { max-width: 1000px; margin: 40px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px; flex: 1; z-index: 10; position: relative;}
@@ -128,13 +129,13 @@
 <body>
 
     <div id="preview-banner" role="status">ตัวอย่างหน้า Donate — ปิดการชำระเงินจริงและ Test Donation</div>
-    <div id="portfolio-demo-banner" role="status">โหมดตัวอย่างสำหรับ Portfolio · ไม่มีการโอนเงินจริง และยอดที่แสดงเป็นสถิติเดโม</div>
+    <div id="portfolio-demo-banner" role="status">DEMO MODE · ไม่มีการโอนเงินจริง</div>
 
     <div class="bg-glow top-left"></div>
     <div class="bg-glow bottom-right"></div>
 
     <nav class="simple-nav">
-        <a href="index.html" class="logo">OCEAN<span>DONATE</span></a>
+        <a href="index.html" class="logo"><img src="logo.png" alt="OceanDonate Logo" class="logo-img">OCEAN<span>DONATE</span></a>
         <div style="display: flex; gap: 20px; align-items: center;">
             <div style="color: var(--text); font-size: 0.9rem;" class="lang-el" data-th="<i class='fas fa-shield-alt' style='color: var(--success);'></i> ปลอดภัย 100%" data-en="<i class='fas fa-shield-alt' style='color: var(--success);'></i> 100% Secure">
                 <i class="fas fa-shield-alt" style="color: var(--success);"></i> ปลอดภัย 100%
@@ -631,11 +632,7 @@
             if (portfolioDemoMode) {
                 if (ppCard) { ppCard.style.display = 'flex'; ppCard.querySelector('span').textContent = currentLang === 'en' ? 'PromptPay (Demo)' : 'พร้อมเพย์ (จำลอง)'; }
                 if (bankCard) { bankCard.style.display = 'flex'; bankCard.querySelector('span').textContent = currentLang === 'en' ? 'Bank Transfer (Demo)' : 'โอนธนาคาร (จำลอง)'; }
-                const warningTitle = noPayMsg?.querySelector('strong');
-                const warningText = noPayMsg?.querySelector('span');
-                if (warningTitle) warningTitle.textContent = currentLang === 'en' ? 'Portfolio demo mode' : 'โหมดจำลองสำหรับ Portfolio';
-                if (warningText) warningText.textContent = currentLang === 'en' ? 'No money is transferred. Demo stats, Goal, Timer, Leaderboard and OBS Alert will update.' : 'ไม่มีเงินจริงถูกโอน ระบบจะเพิ่มเฉพาะสถิติเดโม พร้อม Goal, Timer, Leaderboard และ OBS Alert';
-                if (noPayMsg) { noPayMsg.style.display = 'block'; noPayMsg.style.color = '#92400e'; noPayMsg.style.background = 'rgba(251,191,36,.12)'; noPayMsg.style.borderColor = 'rgba(251,191,36,.4)'; }
+                if (noPayMsg) { noPayMsg.style.display = 'none'; }
                 if (testCard) testCard.style.display = 'flex';
                 if (!['promptpay', 'bank', 'test'].includes(selectedPayment)) selectPayment('promptpay');
                 else selectPayment(selectedPayment);

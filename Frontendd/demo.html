@@ -49,7 +49,8 @@
             top: 0;
             z-index: 100;
         }
-        .logo { font-weight: 700; font-size: 1.2rem; color: #fff; text-decoration: none; }
+        .logo { font-weight: 700; font-size: 1.2rem; color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
+        .logo-img { width: 32px; height: 22px; object-fit: contain; border-radius: 6px; flex-shrink: 0; }
         .logo span { color: var(--blue); }
         .top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
         .btn-outline {
@@ -352,11 +353,11 @@
     <div class="bg-glow glow-b"></div>
 
     <div class="demo-banner">
-        <i class="fas fa-flask"></i> โหมด Live Demo Sandbox สำหรับทดลองและประเมิน Portfolio — ไม่มีการโอนเงินจริง ไม่ต้องเปิด OBS Studio
+        <i class="fas fa-flask"></i> DEMO SANDBOX · ไม่มีการโอนเงินจริง ไม่ต้องเปิด OBS
     </div>
 
     <header class="topbar">
-        <a href="index.html" class="logo">OCEAN<span>DONATE</span> <small style="color:var(--muted);font-weight:400;font-size:0.8rem;">Sandbox</small></a>
+        <a href="index.html" class="logo"><img src="logo.png" alt="OceanDonate Logo" class="logo-img">OCEAN<span>DONATE</span> <small style="color:var(--muted);font-weight:400;font-size:0.8rem;">Sandbox</small></a>
         <div class="top-actions">
             <a href="index.html" class="btn-outline"><i class="fas fa-home"></i> หน้าแรก</a>
             <a href="auth.html" class="btn-outline"><i class="fas fa-sign-in-alt"></i> เข้าสู่ระบบ / Dashboard</a>

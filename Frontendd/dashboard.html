@@ -23,7 +23,7 @@
 
         /* ================= NAVBAR & SIDEBAR ================= */
         .dash-nav { position: fixed; width: 100%; top: 0; background: rgba(5, 8, 17, 0.85); backdrop-filter: blur(15px); border-bottom: 1px solid var(--border); padding: 15px 30px; z-index: 1000; display: flex; justify-content: space-between; align-items: center; }
-        .logo { font-weight: 700; font-size: 1.2rem; } .logo span { color: var(--blue); }
+        .logo { font-weight: 700; font-size: 1.2rem; display: inline-flex; align-items: center; gap: 10px; } .logo-img { width: 32px; height: 22px; object-fit: contain; border-radius: 6px; flex-shrink: 0; } .logo span { color: var(--blue); }
         .nav-right-tools { display: flex; align-items: center; gap: 15px; }
         .btn-outline { color: var(--text); text-decoration: none; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; padding: 8px 15px; background: var(--card-bg); border-radius: 8px; border: 1px solid var(--border); transition: 0.3s; cursor: pointer; }
         .btn-outline:hover { color: white; background: rgba(58, 134, 255, 0.1); border-color: var(--blue); }
@@ -227,7 +227,7 @@
     <nav class="dash-nav">
         <div style="display:flex;align-items:center;gap:12px;">
             <button type="button" class="mobile-menu-btn" id="dash-mobile-toggle" aria-label="เปิดเมนู Dashboard"><i class="fas fa-bars"></i></button>
-            <div class="logo">OCEAN<span>DONATE</span></div>
+            <div class="logo"><img src="logo.png" alt="OceanDonate Logo" class="logo-img">OCEAN<span>DONATE</span></div>
         </div>
         <div class="nav-right-tools">
             <button class="btn-outline" id="langToggle" style="padding: 6px 12px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);">
@@ -265,10 +265,12 @@
                     <div class="stat-card"><h4 class="lang-el" data-th="<i class='fas fa-eye'></i> จำนวนผู้เข้าชม" data-en="<i class='fas fa-eye'></i> Total Views"><i class="fas fa-eye"></i> จำนวนผู้เข้าชม</h4><div class="amount"><span id="dash-stat-views">0</span> <span style="font-size: 1rem; color: var(--blue);" class="lang-el" data-th="ครั้ง" data-en="Views">ครั้ง</span></div></div>
                 </div>
 
-                <section class="card" id="demo-stats-card" style="display:none;margin:18px 0;border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.06);">
-                    <h3 style="color:#fbbf24;margin:0 0 8px;">สถิติเดโม · ไม่มีเงินจริง</h3>
-                    <p style="margin:0 0 12px;color:var(--text);">ยอดส่วนนี้ใช้แสดงตัวอย่างเท่านั้น แยกจากยอดโดเนทจริง และส่งไปยัง Goal, Timer, Leaderboard กับ OBS Alert</p>
-                    <div style="display:flex;gap:24px;flex-wrap:wrap;"><strong>วันนี้: <span id="dash-demo-today">0</span> ฿</strong><strong>รวม: <span id="dash-demo-total">0</span> ฿</strong></div>
+                <section class="card" id="demo-stats-card" style="display:none;margin:18px 0;padding:16px 20px;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.06);align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+                    <div>
+                        <strong style="color:#fbbf24;font-size:0.95rem;"><i class="fas fa-flask"></i> Portfolio Demo Mode</strong>
+                        <p style="margin:2px 0 0;color:var(--text);font-size:0.84rem;">ข้อมูลตัวอย่าง · แยกจากยอดโดเนทจริง</p>
+                    </div>
+                    <div style="display:flex;gap:18px;font-size:0.95rem;"><span>วันนี้: <strong id="dash-demo-today">0</strong> ฿</span><span>รวม: <strong id="dash-demo-total">0</strong> ฿</span></div>
                 </section>
 
                 <section class="card" id="live-controls-card" style="margin: 24px 0;">
@@ -1598,7 +1600,7 @@
             document.getElementById('dash-demo-today').textContent = (Number(stats?.today) || 0).toLocaleString();
             document.getElementById('dash-demo-total').textContent = (Number(stats?.total) || 0).toLocaleString();
         });
-        socket.on('apply_demo_mode', enabled => { document.getElementById('demo-stats-card').style.display = enabled ? 'block' : 'none'; });
+        socket.on('apply_demo_mode', enabled => { document.getElementById('demo-stats-card').style.display = enabled ? 'flex' : 'none'; });
 
         let dashboardDonationHistory = [];
         function renderDonationHistory(history = dashboardDonationHistory) {
