@@ -39,7 +39,7 @@
                     <li><a href="auth.html" class="lang-login"><i class="fas fa-sign-in-alt"></i> เข้าสู่ระบบ</a></li>
                     <li><a href="auth.html" class="reg-btn lang-register"><i class="fas fa-user-plus"></i> สมัครสมาชิก</a></li>
                     <li class="lang-item" id="langToggle" style="cursor:pointer">
-                        <img src="https://flagcdn.com/w20/th.png" id="flagImg" alt="TH"> <span id="langText">TH - ภาษาไทย</span>
+                        <img src="https://flagcdn.com/w20/th.png" id="flagImg" alt="TH"> <span id="langText" data-full-label="true">TH - ภาษาไทย</span>
                     </li>
                 </ul>
             </div>
@@ -237,8 +237,8 @@
             }
         };
 
-        langToggle.onclick = () => {
-            currentLang = currentLang === 'th' ? 'en' : 'th';
+        function applyIndexLang(lang) {
+            currentLang = lang === 'en' ? 'en' : 'th';
             const t = translations[currentLang];
             document.querySelector('.lang-home').innerHTML = `<i class="fas fa-home"></i> ${t.home}`;
             document.querySelector('.lang-discovery').innerHTML = `<i class="fas fa-search"></i> ${t.discovery}`;
@@ -247,10 +247,10 @@
             document.querySelector('.lang-contact').innerHTML = `<i class="fas fa-comment"></i> ${t.contact}`;
             document.querySelector('.lang-login').innerHTML = `<i class="fas fa-sign-in-alt"></i> ${t.login}`;
             document.querySelector('.lang-register').innerHTML = `<i class="fas fa-user-plus"></i> ${t.register}`;
-            langText.innerText = t.lang;
-            flagImg.src = t.flag;
             document.getElementById('main-title').innerHTML = t.title;
             document.getElementById('main-desc').innerHTML = t.desc;
+            const demoBtn = document.getElementById('btn-demo');
+            if (demoBtn) demoBtn.innerHTML = `<i class="fas fa-play-circle"></i> ${currentLang === 'en' ? 'Try Live Demo Sandbox' : 'ทดลอง Live Demo Sandbox'}`;
             document.getElementById('btn-join').innerHTML = `${t.join} <i class="fas fa-arrow-up-right-from-square"></i>`;
             document.getElementById('discovery-title').innerText = t.discTitle;
             document.getElementById('discovery-desc').innerText = t.discDesc;
@@ -261,37 +261,38 @@
             document.getElementById('contact-title').innerText = t.contactTitle;
             document.getElementById('contact-desc').innerText = t.contactDesc;
 
-            document.querySelectorAll('.btn-donate').forEach(el => el.innerText = t.donateBtn);
+            document.querySelectorAll('.btn-donate').forEach(el => {
+                if (el.getAttribute('href') === 'demo.html') el.innerText = currentLang === 'en' ? 'Open Live Demo Sandbox' : 'เปิด Live Demo Sandbox';
+                else el.innerText = t.donateBtn;
+            });
             const cats = document.querySelectorAll('.streamer-category');
-            if(cats[0]) cats[0].innerText = t.catGaming;
-            if(cats[1]) cats[1].innerText = t.catVtuber;
-            if(cats[2]) cats[2].innerText = t.catIrl;
+            if (cats[0] && cats[0].textContent.includes('🧪')) cats[0].innerText = currentLang === 'en' ? '🧪 Try instantly, no sign-up' : '🧪 ทดลองเล่นทันที ไม่ต้องสมัคร';
 
-            // 2. เปลี่ยนข้อความในการ์ด Package (ใช้ ID หรือ Class ที่เราเติมเพิ่ม)
             const pkgTitle = document.querySelector('.pkg-header span');
-            if(pkgTitle) pkgTitle.innerText = t.pkgFree;
-            
+            if (pkgTitle) pkgTitle.innerText = t.pkgFree;
             const pkgPrice = document.querySelector('.pkg-price span');
-            if(pkgPrice) pkgPrice.innerText = t.pkgMonth;
-
+            if (pkgPrice) pkgPrice.innerText = t.pkgMonth;
             const features = document.querySelectorAll('.pkg-features li');
-            if(features.length >= 4) {
+            if (features.length >= 4) {
                 features[0].innerHTML = `<i class="fas fa-check-circle"></i> ${t.pkgF1}`;
                 features[1].innerHTML = `<i class="fas fa-check-circle"></i> ${t.pkgF2}`;
                 features[2].innerHTML = `<i class="fas fa-check-circle"></i> ${t.pkgF3}`;
                 features[3].innerHTML = `<i class="fas fa-check-circle"></i> ${t.pkgF4}`;
             }
-            
             const pkgBtn = document.querySelector('#package .btn-primary');
-            if(pkgBtn) pkgBtn.innerText = t.pkgBtn;
-            
-            // เปลี่ยนข้อความในการ์ด 3 ขั้นตอน
+            if (pkgBtn) pkgBtn.innerText = t.pkgBtn;
+
             document.querySelectorAll('.step-card h4')[0].innerText = t.step1T;
             document.querySelectorAll('.step-card p')[0].innerText = t.step1D;
             document.querySelectorAll('.step-card h4')[1].innerText = t.step2T;
             document.querySelectorAll('.step-card p')[1].innerText = t.step2D;
             document.querySelectorAll('.step-card h4')[2].innerText = t.step3T;
             document.querySelectorAll('.step-card p')[2].innerText = t.step3D;
+        }
+        window.addEventListener('ocean:langchange', (e) => applyIndexLang(e.detail?.lang));
+        langToggle.onclick = () => {
+            if (window.OceanI18n) window.OceanI18n.toggleLang();
+            else applyIndexLang(currentLang === 'th' ? 'en' : 'th');
         };
 
         // --- 4. โหลดรายชื่อสตรีมเมอร์จริงจาก API (แทนการ์ดตัวอย่าง href="#") ---
@@ -350,5 +351,6 @@
             revealOnScroll.observe(reveal);
         });
     </script>
+    <script src="i18n.js"></script>
 </body>
 </html>

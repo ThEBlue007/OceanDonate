@@ -359,6 +359,10 @@
     <header class="topbar">
         <a href="index.html" class="logo"><img src="logo.png" alt="OceanDonate Logo" class="logo-img">OCEAN<span>DONATE</span> <small style="color:var(--muted);font-weight:400;font-size:0.8rem;">Sandbox</small></a>
         <div class="top-actions">
+            <button type="button" class="btn-outline" id="langToggle" aria-label="Switch language">
+                <img src="https://flagcdn.com/w20/th.png" id="flagImg" alt="TH" width="20" style="border-radius:3px;">
+                <span id="langText">TH</span>
+            </button>
             <a href="index.html" class="btn-outline"><i class="fas fa-home"></i> หน้าแรก</a>
             <a href="auth.html" class="btn-outline"><i class="fas fa-sign-in-alt"></i> เข้าสู่ระบบ / Dashboard</a>
         </div>
@@ -731,5 +735,6 @@
         addLog('sandbox_ready', 'พร้อมจำลอง AlertQueue, Goal, Timer และ Leaderboard');
         renderStats();
     </script>
+    <script src="i18n.js"></script>
 </body>
 </html>

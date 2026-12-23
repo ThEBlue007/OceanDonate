@@ -350,8 +350,16 @@
             updateDonateButton(amount);
         }
 
+        window.addEventListener('ocean:langchange', (e) => {
+            currentLang = e.detail?.lang === 'en' ? 'en' : 'th';
+            const amountInput = document.getElementById('input-amount');
+            updateDonateButton(amountInput ? (amountInput.value || 50) : 50);
+            if (typeof applyPaymentMethods === 'function' && paymentSettings) applyPaymentMethods(paymentSettings);
+        });
+
         if(langToggle) {
             langToggle.addEventListener('click', () => {
+                if (window.OceanI18n) return window.OceanI18n.toggleLang();
                 currentLang = currentLang === 'th' ? 'en' : 'th';
                 updateLanguage();
                 if (typeof applyPaymentMethods === 'function') applyPaymentMethods(paymentSettings || {});
@@ -865,5 +873,6 @@
             }
         });
     </script>
+    <script src="i18n.js"></script>
 </body>
 </html>
