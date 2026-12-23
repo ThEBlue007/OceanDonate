@@ -151,7 +151,7 @@ before(async () => {
     serverProcess.stdout.on('data', chunk => { output += chunk.toString(); });
     serverProcess.stderr.on('data', chunk => { output += chunk.toString(); });
     const startedAt = Date.now();
-    while (!output.includes('Server running on port') || !output.includes('Connected to MongoDB:')) {
+    while (!output.includes('Server running on port') || !output.includes('Connected to MongoDB')) {
         if (serverProcess.exitCode !== null) throw new Error(`Test server exited early:\n${output}`);
         if (Date.now() - startedAt > 15000) throw new Error(`Test server did not start:\n${output}`);
         await delay(50);

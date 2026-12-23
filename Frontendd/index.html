@@ -3,6 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="OceanDonate — แพลตฟอร์มรับโดเนทสำหรับสตรีมเมอร์แบบ Real-time พร้อม OBS Overlays, Durable Alert Queue, EasySlip Verification และ Live Demo Sandbox">
+    <meta property="og:title" content="OceanDonate | Real-time Streamer Donation Platform">
+    <meta property="og:description" content="ระบบรับโดเนทสำหรับสตรีมเมอร์ รองรับ PromptPay/Bank, Alert Queue, Timer, Goal และ Leaderboard แบบเรียลไทม์ พร้อมโหมด Portfolio Demo">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="image1.png">
     <title>Ocean Donate | ผลงานโดย สันต์ทศน์</title>
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap">
@@ -47,12 +52,12 @@
         <div class="container">
             <div class="hero-content">
                 <div class="hero-text reveal">
-                    <span class="version-badge">Version 1.0</span>
+                    <span class="version-badge">Portfolio Live Demo</span>
                     <h3 id="main-title">รับเงินโดเนทของคุณ<br>เข้าบัญชีตรง ๆ ทันที</h3>
-                    <p id="main-desc">ระบบโดเนทสำหรับสตรีมเมอร์ยุคใหม่ รับเงินเข้าบัญชีทันที ไม่มีหักค่าธรรมเนียม พร้อมหน้าตาที่สวยงาม ใช้งานง่าย และปรับแต่งได้อิสระตามสไตล์คุณ<br>เพื่อการศึกษาและเป็น Project ยืนสมัครมหาลัยของ นายสันต์ทศน์ พาประเสริฐ</p>
+                    <p id="main-desc">ระบบโดเนทสำหรับสตรีมเมอร์ยุคใหม่ รับเงินเข้าบัญชีทันที ไม่มีหักค่าธรรมเนียม พร้อม OBS Overlays แบบเรียลไทม์ และระบบจัดการคิวแจ้งเตือน<br>โครงงานสำหรับยื่นสมัครเข้าศึกษาต่อสาขาวิศวกรรมคอมพิวเตอร์ ของ นายสันต์ทศน์ พาประเสริฐ</p>
                     <div class="cta-group">
-                        <div class="url-box"><span>oceandonate.app/</span>your-name</div>
-                        <a href="auth.html" class="btn-primary" id="btn-join">เข้าร่วมกับเรา <i class="fas fa-arrow-up-right-from-square"></i></a>
+                        <a href="demo.html" class="btn-primary" id="btn-demo"><i class="fas fa-play-circle"></i> ทดลอง Live Demo Sandbox</a>
+                        <a href="auth.html" class="btn-primary" id="btn-join" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);">เข้าร่วมกับเรา <i class="fas fa-arrow-up-right-from-square"></i></a>
                     </div>
                 </div>
                 <div class="hero-preview-grid reveal delay-1">
@@ -70,24 +75,12 @@
                 <h2 id="discovery-title">ค้นหาสตรีมเมอร์ที่คุณชื่นชอบ</h2> 
                 <p id="discovery-desc">สนับสนุนครีเอเตอร์ที่คุณติดตามได้ง่ายๆ ผ่าน Ocean Donate</p>
             </div>
-            <div class="streamer-grid">
-                <div class="streamer-card reveal delay-1">
-                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Avatar" class="streamer-avatar">
-                    <div class="streamer-name">Zantots Gaming</div>
-                    <div class="streamer-category">🎮 เกมมิ่ง</div>
-                    <a href="#" class="btn-donate">โดเนทเลย</a>
-                </div>
-                <div class="streamer-card reveal delay-2">
-                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Luna" alt="Avatar" class="streamer-avatar">
-                    <div class="streamer-name">Luna Channel</div>
-                    <div class="streamer-category">🌸 VTuber</div>
-                    <a href="#" class="btn-donate">โดเนทเลย</a>
-                </div>
-                <div class="streamer-card reveal delay-3">
-                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Jack" alt="Avatar" class="streamer-avatar">
-                    <div class="streamer-name">P'Jack พูดไปเรื่อย</div>
-                    <div class="streamer-category">🎤 พูดคุย (IRL)</div>
-                    <a href="#" class="btn-donate">โดเนทเลย</a>
+            <div class="streamer-grid" id="discovery-grid">
+                <div class="streamer-card reveal delay-1 active">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=OceanDemo" alt="Demo Sandbox" class="streamer-avatar">
+                    <div class="streamer-name">OceanDonate Sandbox</div>
+                    <div class="streamer-category">🧪 ทดลองเล่นทันที ไม่ต้องสมัคร</div>
+                    <a href="demo.html" class="btn-donate">เปิด Live Demo Sandbox</a>
                 </div>
             </div>
         </div>
@@ -193,7 +186,7 @@
                 home: "หน้าแรก", discovery: "Discovery", how: "วิธีใช้งาน", package: "แพ็กเกจ", contact: "ติดต่อ",
                 login: "เข้าสู่ระบบ", register: "สมัครสมาชิก", lang: "TH - ภาษาไทย",
                 title: "รับเงินโดเนทของคุณ<br>เข้าบัญชีตรง ๆ ทันที",
-                desc: "ระบบโดเนทสำหรับสตรีมเมอร์ยุคใหม่ รับเงินเข้าบัญชีทันที ไม่มีหักค่าธรรมเนียม พร้อมหน้าตาที่สวยงาม ใช้งานง่าย และปรับแต่งได้อิสระตามสไตล์คุณ<br>เพื่อการศึกษาและเป็น Project ยืนสมัครมหาลัยของ นายสันต์ทศน์ พาประเสริฐ",
+                desc: "ระบบโดเนทสำหรับสตรีมเมอร์ยุคใหม่ รับเงินเข้าบัญชีทันที ไม่มีหักค่าธรรมเนียม พร้อม OBS Overlays แบบเรียลไทม์ และระบบจัดการคิวแจ้งเตือน<br>โครงงานสำหรับยื่นสมัครเข้าศึกษาต่อสาขาวิศวกรรมคอมพิวเตอร์ ของ นายสันต์ทศน์ พาประเสริฐ",
                 join: "เข้าร่วมกับเรา", flag: "https://flagcdn.com/w20/th.png",
                 discTitle: "ค้นหาสตรีมเมอร์ที่คุณชื่นชอบ", 
                 discDesc: "สนับสนุนครีเอเตอร์ที่คุณติดตามได้ง่ายๆ ผ่าน Ocean Donate",
@@ -219,7 +212,7 @@
                 home: "Home", discovery: "Discovery", how: "How to use", package: "Pricing", contact: "Contact",
                 login: "Login", register: "Register", lang: "EN - English",
                 title: "Receive Donations<br>Directly & Instantly",
-                desc: "Modern donation system for streamers. Instant transfers, 0% fees, beautiful UI, and fully customizable.<br>Educational project for university admission by Santat Pa-prasert",
+                desc: "Modern donation platform for streamers. Real-time OBS overlays, durable alert queue, 0% fees, and easy customization.<br>Computer Engineering Admission Portfolio by Sontod Phapasert",
                 join: "Join Us", flag: "https://flagcdn.com/w20/gb.png",
                 discTitle: "Find Your Favorite Streamers", 
                 discDesc: "Support your favorite creators easily via Ocean Donate",
@@ -300,6 +293,42 @@
             document.querySelectorAll('.step-card h4')[2].innerText = t.step3T;
             document.querySelectorAll('.step-card p')[2].innerText = t.step3D;
         };
+
+        // --- 4. โหลดรายชื่อสตรีมเมอร์จริงจาก API (แทนการ์ดตัวอย่าง href="#") ---
+        async function loadDiscoveryStreamers() {
+            const grid = document.getElementById('discovery-grid');
+            if (!grid) return;
+            try {
+                const res = await fetch('/api/streamers');
+                if (!res.ok) return;
+                const streamers = await res.json();
+                if (!Array.isArray(streamers) || streamers.length === 0) return;
+                streamers.slice(0, 6).forEach((streamer) => {
+                    if (!streamer?.username) return;
+                    const card = document.createElement('div');
+                    card.className = 'streamer-card reveal active';
+                    const avatar = document.createElement('img');
+                    avatar.className = 'streamer-avatar';
+                    avatar.src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(streamer.username)}`;
+                    avatar.alt = `${streamer.username} avatar`;
+                    const name = document.createElement('div');
+                    name.className = 'streamer-name';
+                    name.textContent = streamer.username;
+                    const bio = document.createElement('div');
+                    bio.className = 'streamer-category';
+                    bio.textContent = (streamer.pageSettings?.bio || 'Creator บน OceanDonate').slice(0, 60);
+                    const btn = document.createElement('a');
+                    btn.className = 'btn-donate';
+                    btn.href = `donate.html?u=${encodeURIComponent(streamer.username)}`;
+                    btn.textContent = currentLang === 'en' ? 'Donate Now' : 'โดเนทเลย';
+                    card.append(avatar, name, bio, btn);
+                    grid.appendChild(card);
+                });
+            } catch (_) {
+                // Keep default Sandbox card visible when API is offline.
+            }
+        }
+        loadDiscoveryStreamers();
 
         // --- 3. ระบบ Scroll Reveal แอนิเมชันเลื่อนจอ (ใหม่ล่าสุด!) ---
         const reveals = document.querySelectorAll('.reveal');

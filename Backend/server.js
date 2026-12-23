@@ -12,7 +12,19 @@ const { createAlertResumeScheduler } = require('./alert-resume-scheduler');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: "*" } });
+const allowedOrigins = new Set(
+    [process.env.APP_BASE_URL, 'http://localhost:3000', 'http://127.0.0.1:3000']
+        .filter(Boolean)
+        .map(origin => { try { return new URL(origin).origin; } catch { return ''; } })
+        .filter(Boolean)
+);
+const corsOptions = {
+    origin(origin, callback) {
+        if (!origin || allowedOrigins.has(origin) || process.env.NODE_ENV === 'test') return callback(null, true);
+        return callback(null, false);
+    }
+};
+const io = new Server(server, { cors: corsOptions });
 if (process.env.RENDER) app.set('trust proxy', 1);
 
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -20,18 +32,33 @@ if (!JWT_SECRET) {
     throw new Error('JWT_SECRET must be set before starting OceanDonate.');
 }
 
-app.use(cors());
-app.use(express.json({ limit: '6mb' }));
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    next();
+});
+app.use(cors(corsOptions));
+const slipJsonParser = express.json({ limit: '6mb' });
+app.use((req, res, next) => {
+    if (req.method === 'POST' && /^\/api\/donations\/[^/]+\/slip$/.test(req.path)) return slipJsonParser(req, res, next);
+    return express.json({ limit: '100kb' })(req, res, next);
+});
 app.use(express.static(path.join(__dirname, '../Frontendd')));
 
 // 📌 1. เชื่อมต่อฐานข้อมูล MongoDB
 const MONGO_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/ocean_donate';
 mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 5000 })
-  .then(() => console.log("✅ Connected to MongoDB:", MONGO_URI))
+  .then(() => console.log("✅ Connected to MongoDB"))
   .catch(err => {
-      console.error("\n❌ MongoDB Connection Error: ไม่สามารถเชื่อมต่อ MongoDB ได้ที่ 127.0.0.1:27017");
+      console.error("\n❌ MongoDB Connection Error:", err.message);
       console.error("👉 วิธีเปิด: ให้เปิด Terminal แบบ Run as Administrator แล้วพิมพ์คำสั่ง: net start MongoDB\n");
   });
+
+app.get('/api/health', (req, res) => {
+    const dbReady = mongoose.connection.readyState === 1;
+    res.status(dbReady ? 200 : 503).json({ status: dbReady ? 'ok' : 'degraded', db: dbReady ? 'connected' : 'disconnected' });
+});
 
 // ตรวจสอบสถานะ MongoDB ทันที ไม่ต้องรอ Buffer ค้าง 10 วินาที
 app.use((req, res, next) => {
@@ -640,9 +667,22 @@ function cleanSettings(type, value) {
     const cleaned = Object.fromEntries(allowed
         .filter(key => value[key] !== undefined)
         .map(key => [key, value[key]]));
+    const hexColor = (color, fallback) => typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color) ? color : fallback;
     if (type === 'alertSettings') {
         if (value.font !== undefined) cleaned.font = ALERT_FONTS.has(value.font) ? value.font : "'Kanit', sans-serif";
         if (value.alertTheme !== undefined) cleaned.alertTheme = ALERT_THEMES.has(value.alertTheme) ? value.alertTheme : 'default';
+        if (value.imgUrl !== undefined) cleaned.imgUrl = safeHttpsUrl(String(value.imgUrl).slice(0, 2048));
+        if (value.nameColor !== undefined) cleaned.nameColor = hexColor(value.nameColor, '#f59e0b');
+        if (value.amountColor !== undefined) cleaned.amountColor = hexColor(value.amountColor, '#5BC0EB');
+        if (value.textColor !== undefined) cleaned.textColor = hexColor(value.textColor, '#ffffff');
+    }
+    if (type === 'goalSettings') {
+        if (value.title !== undefined) cleaned.title = String(value.title).trim().slice(0, 100) || 'เป้าหมายโดเนท';
+        if (value.target !== undefined) cleaned.target = Math.max(1, Math.min(1_000_000_000, Number(value.target) || 100));
+        if (value.current !== undefined) cleaned.current = Math.max(0, Math.min(1_000_000_000, Number(value.current) || 0));
+        if (value.barColor !== undefined) cleaned.barColor = hexColor(value.barColor, '#0ea5e9');
+        if (value.textColor !== undefined) cleaned.textColor = hexColor(value.textColor, '#ffffff');
+        if (value.font !== undefined) cleaned.font = ALERT_FONTS.has(value.font) ? value.font : "'Kanit', sans-serif";
     }
     return cleaned;
 }
@@ -656,16 +696,36 @@ function safeHttpsUrl(value) {
     }
 }
 
+const authRateBuckets = new Map();
+function rateLimitAuth(req, res, next) {
+    const now = Date.now();
+    const key = req.ip || req.socket.remoteAddress || 'unknown';
+    const windowMs = 15 * 60_000;
+    const bucket = authRateBuckets.get(key);
+    if (!bucket || now - bucket.startedAt >= windowMs) {
+        authRateBuckets.set(key, { startedAt: now, count: 1 });
+        if (authRateBuckets.size > 10000) {
+            for (const [entryKey, entry] of authRateBuckets) if (now - entry.startedAt >= windowMs) authRateBuckets.delete(entryKey);
+        }
+        return next();
+    }
+    if (bucket.count >= 20) return res.status(429).json({ message: 'ทำรายการบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่' });
+    bucket.count += 1;
+    next();
+}
+
 // 📌 3. API สมัครและเข้าสู่ระบบแบบเข้ารหัส ปลอดภัย 100%
-app.post('/api/register', async (req, res) => {
+app.post('/api/register', rateLimitAuth, async (req, res) => {
     try {
         const { username, email, password } = req.body;
         if (!username || !email || !password) {
             return res.status(400).json({ message: 'กรุณากรอกข้อมูลให้ครบถ้วน' });
         }
+        const cleanUsername = String(username).trim();
+        if (!/^[a-zA-Z0-9_-]{3,24}$/.test(cleanUsername)) {
+            return res.status(400).json({ message: 'ชื่อผู้ใช้ต้องยาว 3–24 ตัว และใช้ตัวอักษรอังกฤษ ตัวเลข _ หรือ -' });
+        }
         if (String(password).length < 12 || String(password).length > 128) return res.status(400).json({ message: 'รหัสผ่านต้องมี 12–128 ตัวอักษร' });
-
-        const cleanUsername = username.trim();
         const existing = await User.findOne({ 
             $or: [{ username: cleanUsername }, { email: email.trim().toLowerCase() }] 
         });
@@ -689,7 +749,7 @@ app.post('/api/register', async (req, res) => {
     }
 });
 
-app.post('/api/login', async (req, res) => {
+app.post('/api/login', rateLimitAuth, async (req, res) => {
     try {
         const { email, password } = req.body;
         if (!email || !password) {
@@ -1086,7 +1146,7 @@ async function dashboardHistory(user) {
 
 app.post('/api/donations', rateLimitDonation, async (req, res) => {
     try {
-        if (PORTFOLIO_DEMO_MODE && process.env.ALLOW_REAL_PAYMENTS_IN_TESTS !== 'true') return res.status(503).json({ message: 'ขณะนี้เปิดเฉพาะโหมดจำลอง ไม่มีการรับหรือยืนยันเงินเงินจริง' });
+        if (PORTFOLIO_DEMO_MODE && process.env.ALLOW_REAL_PAYMENTS_IN_TESTS !== 'true') return res.status(503).json({ message: 'ขณะนี้เปิดเฉพาะโหมดจำลอง ไม่มีการรับหรือยืนยันเงินจริง' });
         if (!process.env.EASYSLIP_API_KEY) return res.status(503).json({ message: 'ระบบตรวจสลิปยังไม่พร้อมใช้งาน' });
         const { username, paymentMethod } = req.body || {};
         if (!['promptpay', 'bank'].includes(paymentMethod)) return res.status(400).json({ message: 'ช่องทางชำระเงินไม่ถูกต้อง' });
@@ -1205,7 +1265,7 @@ app.post('/api/donations/demo', rateLimitDonation, async (req, res) => {
 
 app.post('/api/donations/:id/slip', rateLimitDonation, async (req, res) => {
     try {
-        if (PORTFOLIO_DEMO_MODE && process.env.ALLOW_REAL_PAYMENTS_IN_TESTS !== 'true') return res.status(503).json({ message: 'โหมดนี้ปิดการรับและตรวจสอบเงินเงินจริง' });
+        if (PORTFOLIO_DEMO_MODE && process.env.ALLOW_REAL_PAYMENTS_IN_TESTS !== 'true') return res.status(503).json({ message: 'โหมดนี้ปิดการรับและตรวจสอบเงินจริง' });
         if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'ไม่พบรายการโดเนท' });
         const base64 = req.body?.base64;
         const imageMatch = typeof base64 === 'string' && base64.match(/^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/);
@@ -1793,14 +1853,14 @@ io.on('connection', (socket) => {
         const user = await User.findOne({ username: data.username });
         if (user) {
             if (!user.pageSettings) user.pageSettings = {};
-            if (data.bio !== undefined) user.pageSettings.bio = data.bio;
+            if (data.bio !== undefined) user.pageSettings.bio = String(data.bio).trim().slice(0, 300);
             if (data.bgUrl !== undefined) user.pageSettings.bgUrl = safeHttpsUrl(String(data.bgUrl).slice(0, 2048));
             if (data.layoutId !== undefined) user.pageSettings.layoutId = ['ocean', 'minimal', 'neon'].includes(data.layoutId) ? data.layoutId : 'ocean';
             if (data.themeId !== undefined) user.pageSettings.themeId = ['ocean', 'soft', 'neon'].includes(data.themeId) ? data.themeId : 'ocean';
-            if (data.thankMsg !== undefined) user.pageSettings.thankMsg = data.thankMsg;
-            if (data.maxMessageLength !== undefined) user.pageSettings.maxMessageLength = parseInt(data.maxMessageLength) || 150;
+            if (data.thankMsg !== undefined) user.pageSettings.thankMsg = String(data.thankMsg).trim().slice(0, 200);
+            if (data.maxMessageLength !== undefined) user.pageSettings.maxMessageLength = Math.max(50, Math.min(300, parseInt(data.maxMessageLength) || 150));
             if (data.allowDonorImages !== undefined) user.pageSettings.allowDonorImages = Boolean(data.allowDonorImages);
-            if (data.minAmountForImage !== undefined) user.pageSettings.minAmountForImage = parseFloat(data.minAmountForImage) || 0;
+            if (data.minAmountForImage !== undefined) user.pageSettings.minAmountForImage = Math.max(0, Math.min(50000, parseFloat(data.minAmountForImage) || 0));
             
             user.markModified('pageSettings');
             await user.save();
@@ -1835,8 +1895,9 @@ io.on('connection', (socket) => {
             if (Array.isArray(data.words)) {
                 list = data.words;
             } else if (typeof data.words === 'string') {
-                list = data.words.split(',').map(w => w.trim()).filter(w => w.length > 0);
+                list = data.words.split(',');
             }
+            list = list.map(w => String(w || '').trim().slice(0, 40)).filter(w => w.length > 0).slice(0, 200);
             user.bannedWords = list;
             user.markModified('bannedWords');
             await user.save();
@@ -1933,3 +1994,15 @@ const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
     console.log(`🚀 OceanDonate Server running on port ${PORT}`);
 });
+
+function shutdown(signal) {
+    console.log(`Received ${signal}, shutting down gracefully...`);
+    io.close(() => {
+        server.close(() => {
+            mongoose.disconnect().finally(() => process.exit(0));
+        });
+    });
+    setTimeout(() => process.exit(1), 10_000).unref();
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));

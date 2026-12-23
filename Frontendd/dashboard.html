@@ -40,6 +40,18 @@
 
         /* ================= MAIN CONTENT ================= */
         .dash-main { flex: 1; padding: 40px; margin-left: 260px; }
+        .mobile-menu-btn { display: none; background: var(--card-bg); border: 1px solid var(--border); color: white; width: 40px; height: 40px; border-radius: 8px; cursor: pointer; align-items: center; justify-content: center; }
+        .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 950; }
+        @media (max-width: 900px) {
+            .dash-nav { padding: 12px 16px; }
+            .mobile-menu-btn { display: inline-flex; }
+            .dash-sidebar { left: -270px; top: 65px; height: calc(100vh - 65px); z-index: 999; background: #090d19; transition: left 0.25s ease; }
+            .dash-sidebar.mobile-open { left: 0; }
+            .sidebar-backdrop.mobile-open { display: block; }
+            .dash-main { margin-left: 0; padding: 20px 16px; }
+            .page-title { font-size: 1.4rem; flex-wrap: wrap; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
         .page-title { margin-bottom: 30px; font-size: 1.8rem; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 15px; }
         .history-toolbar { display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px; }
         .history-toolbar h2 { margin:0;font-size:1.35rem;font-weight:600; }
@@ -213,7 +225,10 @@
     <div class="bg-glow bottom-right"></div>
 
     <nav class="dash-nav">
-        <div class="logo">OCEAN<span>DONATE</span></div>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <button type="button" class="mobile-menu-btn" id="dash-mobile-toggle" aria-label="เปิดเมนู Dashboard"><i class="fas fa-bars"></i></button>
+            <div class="logo">OCEAN<span>DONATE</span></div>
+        </div>
         <div class="nav-right-tools">
             <button class="btn-outline" id="langToggle" style="padding: 6px 12px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);">
                 <img src="https://flagcdn.com/w20/th.png" id="flagImg" alt="TH" width="20" style="border-radius: 3px;">
@@ -223,6 +238,7 @@
         </div>
     </nav>
 
+    <div class="sidebar-backdrop" id="dash-sidebar-backdrop"></div>
     <div class="dashboard-wrapper">
         <aside class="dash-sidebar">
             <div class="user-profile">
@@ -358,7 +374,7 @@
                 <div class="card" style="border-left: 4px solid var(--blue); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
                     <div>
                         <h4 style="margin-bottom: 5px; color: var(--text);" class="lang-el" data-th="ลิงก์หน้ารับเงินของคุณ (ส่งให้คนโดเนท)" data-en="Your Donation Link">ลิงก์หน้ารับเงินของคุณ (ส่งให้คนโดเนท)</h4>
-                        <a href="#" id="dash-donate-link" target="_blank" style="color: var(--blue); font-size: 1.2rem; font-weight: bold; text-decoration: none;">กำลังโหลดลิงก์...</a>
+                        <a href="#" id="dash-donate-link" target="_blank" rel="noopener noreferrer" style="color: var(--blue); font-size: 1.2rem; font-weight: bold; text-decoration: none;">กำลังโหลดลิงก์...</a>
                     </div>
                     <button class="btn-primary lang-el" onclick="copyDonateLink()" data-th="<i class='fas fa-copy'></i> คัดลอกลิงก์" data-en="<i class='fas fa-copy'></i> Copy Link">
                         <i class="fas fa-copy"></i> คัดลอกลิงก์
@@ -604,7 +620,7 @@
                             <!-- Preview Box -->
                             <div class="preview-box transparent-bg" id="alert-bg-preview">
                                 <div id="preview-alert-content">
-                                    <img id="preview-image" src="https://media.giphy.com/media/YaP3iYxN3T8nIEN5rD/giphy.gif" style="width: 120px; height: 120px; border-radius: 15px; margin-bottom: 15px; object-fit: cover;">
+                                    <img id="preview-image" alt="ตัวอย่างรูปแจ้งเตือน" src="https://media.giphy.com/media/YaP3iYxN3T8nIEN5rD/giphy.gif" style="width: 120px; height: 120px; border-radius: 15px; margin-bottom: 15px; object-fit: cover;">
                                     <div class="alert-text-wrapper">
                                         <div style="font-size: 1.5rem; font-weight: bold; margin-bottom: 8px; text-shadow: 0 2px 5px rgba(0,0,0,0.8);">
                                             <span id="preview-name" style="color:#f59e0b;">โทนี่</span> 
@@ -953,7 +969,7 @@
             window.location.href = `dashboard.html?u=${tokenUser}`;
         }
 
-        const username = tokenUser || requestedUser || 'OceanDIWa';
+        const username = tokenUser || requestedUser || '';
         const baseUrl = window.location.origin;
 
         // ฟังก์ชัน Logout
@@ -1005,6 +1021,13 @@
             };
         }
 
+        const dashMobileToggle = document.getElementById('dash-mobile-toggle');
+        const dashSidebar = document.querySelector('.dash-sidebar');
+        const dashBackdrop = document.getElementById('dash-sidebar-backdrop');
+        const closeDashSidebar = () => { dashSidebar?.classList.remove('mobile-open'); dashBackdrop?.classList.remove('mobile-open'); };
+        dashMobileToggle?.addEventListener('click', () => { dashSidebar?.classList.toggle('mobile-open'); dashBackdrop?.classList.toggle('mobile-open'); });
+        dashBackdrop?.addEventListener('click', closeDashSidebar);
+
         document.querySelectorAll('.tab-link').forEach(link => {
             link.addEventListener('click', function(e) {
                 e.preventDefault();
@@ -1014,6 +1037,7 @@
                 const targetId = this.getAttribute('data-tab');
                 const targetContent = document.getElementById(targetId);
                 if(targetContent) targetContent.classList.add('active');
+                closeDashSidebar();
             });
         });
 
@@ -1874,8 +1898,10 @@
                     token,
                     name,
                     amount,
-                    message: msg
+                    message: msg,
+                    imageUrl: document.getElementById('ctrl-img-url')?.value || ''
                 });
+                showToast('✅ ส่ง Test Alert เข้าคิว OBS แล้ว', 'success');
             };
         }
 
@@ -1958,6 +1984,7 @@
             if (document.getElementById('ctrl-goal-current')) document.getElementById('ctrl-goal-current').value = goal.current || 0;
             if (document.getElementById('ctrl-goal-color')) document.getElementById('ctrl-goal-color').value = goal.barColor || '#0EA5E9';
             if (document.getElementById('ctrl-goal-text-color')) document.getElementById('ctrl-goal-text-color').value = goal.textColor || '#ffffff';
+            if (goal.font && document.getElementById('ctrl-goal-font')) document.getElementById('ctrl-goal-font').value = goal.font;
             updateGoalPreview();
         });
 

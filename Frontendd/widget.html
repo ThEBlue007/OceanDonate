@@ -156,7 +156,7 @@
     <script>
         const urlParams = new URLSearchParams(window.location.search);
         const widgetToken = urlParams.get('token');
-        const targetUser = urlParams.get('u') || 'OceanDIWa';
+        const targetUser = urlParams.get('u') || '';
         
         const socket = io(); 
 
@@ -178,7 +178,6 @@
         };
 
         socket.on('connect', () => {
-            console.log("Connected to OceanDonate Widget Socket");
             socket.emit('join_widget', { token: widgetToken, username: targetUser, kind: 'alert' });
         });
         

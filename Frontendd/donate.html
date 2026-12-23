@@ -159,9 +159,9 @@
                     
                     <!-- 🟢 ช่องทางโซเชียลมีเดียที่โหลดสด -->
                     <div class="social-links" id="social-links-container">
-                        <a href="#" id="view-yt" target="_blank"><i class="fab fa-youtube" style="color:#ff0000;"></i></a>
-                        <a href="#" id="view-fb" target="_blank"><i class="fab fa-facebook" style="color:#1877f2;"></i></a>
-                        <a href="#" id="view-twitch" target="_blank"><i class="fab fa-twitch" style="color:#9146ff;"></i></a>
+                        <a href="#" id="view-yt" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube" style="color:#ff0000;"></i></a>
+                        <a href="#" id="view-fb" target="_blank" rel="noopener noreferrer"><i class="fab fa-facebook" style="color:#1877f2;"></i></a>
+                        <a href="#" id="view-twitch" target="_blank" rel="noopener noreferrer"><i class="fab fa-twitch" style="color:#9146ff;"></i></a>
                     </div>
 
                     <div class="top-donor-box">
@@ -239,7 +239,7 @@
 
                     <!-- พรีวิวรูปภาพ -->
                     <div id="donor-image-preview-box" style="display: none; margin-top: 12px; position: relative; width: fit-content;">
-                        <img id="donor-image-preview" src="" style="max-width: 140px; max-height: 100px; border-radius: 10px; border: 2px solid var(--blue); object-fit: cover; display: block;">
+                        <img id="donor-image-preview" src="" alt="ตัวอย่างรูปภาพที่แนบ" style="max-width: 140px; max-height: 100px; border-radius: 10px; border: 2px solid var(--blue); object-fit: cover; display: block;">
                         <button type="button" onclick="clearDonorImage()" style="position: absolute; top: -6px; right: -6px; background: #ef4444; color: white; border: none; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center;">✕</button>
                     </div>
                     <p id="image-min-notice" style="font-size: 0.8rem; color: #a0aec0; margin-top: 6px;">* รูปจะแสดงบนหน้าจอเมื่อโดเนทตั้งแต่ <span id="image-min-val" style="color: var(--blue); font-weight: bold;">20</span> บาทขึ้นไป</p>
@@ -358,7 +358,7 @@
         }
 
         const urlParams = new URLSearchParams(window.location.search);
-        const streamerName = urlParams.get('u') || 'OceanDIWa';
+        const streamerName = urlParams.get('u') || '';
         const previewMode = urlParams.get('preview') === '1';
         if (previewMode) document.body.dataset.preview = 'true';
         function applyPageDesign(settings = {}) {
@@ -479,9 +479,6 @@
                 
                 if (data.bio) document.getElementById('streamer-bio').innerText = data.bio;
                 if (data.thankMsg) document.getElementById('thankyou-text').innerText = data.thankMsg;
-                if (data.bgUrl) {
-                    document.body.style.backgroundImage = `url('${data.bgUrl}')`;
-                }
 
                 if (data.bannedWords && Array.isArray(data.bannedWords)) {
                     bannedWordsList = data.bannedWords;
@@ -598,9 +595,6 @@
             applyPageDesign(settings);
             if (settings.bio) document.getElementById('streamer-bio').innerText = settings.bio;
             if (settings.thankMsg) document.getElementById('thankyou-text').innerText = settings.thankMsg;
-            if (settings.bgUrl) {
-                document.body.style.backgroundImage = `url('${settings.bgUrl}')`;
-            }
             if (settings.maxMessageLength) {
                 maxMessageLength = parseInt(settings.maxMessageLength) || 150;
                 document.getElementById('donate-msg').maxLength = maxMessageLength;
@@ -643,7 +637,8 @@
                 if (warningText) warningText.textContent = currentLang === 'en' ? 'No money is transferred. Demo stats, Goal, Timer, Leaderboard and OBS Alert will update.' : 'ไม่มีเงินจริงถูกโอน ระบบจะเพิ่มเฉพาะสถิติเดโม พร้อม Goal, Timer, Leaderboard และ OBS Alert';
                 if (noPayMsg) { noPayMsg.style.display = 'block'; noPayMsg.style.color = '#92400e'; noPayMsg.style.background = 'rgba(251,191,36,.12)'; noPayMsg.style.borderColor = 'rgba(251,191,36,.4)'; }
                 if (testCard) testCard.style.display = 'flex';
-                selectPayment('promptpay');
+                if (!['promptpay', 'bank', 'test'].includes(selectedPayment)) selectPayment('promptpay');
+                else selectPayment(selectedPayment);
                 if (btnDonate) { btnDonate.style.opacity = '1'; btnDonate.style.pointerEvents = 'auto'; updateDonateButton(document.getElementById('input-amount').value || 50); }
                 return;
             }
@@ -718,9 +713,16 @@
         function updateDonateButton(amount) {
             const btnDonate = document.getElementById('btn-submit-donate');
             if (btnDonate && btnDonate.style.pointerEvents !== 'none') {
+                const isTest = selectedPayment === 'test';
+                const isDemo = portfolioDemoMode && !isTest;
+                const label = isTest
+                    ? (currentLang === 'en' ? 'Send Test Alert' : 'ส่ง Test Alert')
+                    : isDemo
+                        ? (currentLang === 'en' ? 'Demo Donate' : 'โดเนทจำลอง')
+                        : (currentLang === 'en' ? 'Donate' : 'โดเนทเลย');
                 btnDonate.innerHTML = `
-                    <i class="fas fa-heart"></i> 
-                    <span>${currentLang === 'en' ? 'Donate' : 'โดเนทเลย'}</span> 
+                    <i class="fas ${isTest ? 'fa-vial' : 'fa-heart'}"></i> 
+                    <span>${label}</span> 
                     <span id="btn-amount-text">${amount}</span> 
                     <span>${currentLang === 'en' ? 'THB' : 'บาท'}</span>
                 `;
@@ -732,6 +734,8 @@
             document.querySelectorAll('.pay-method-card').forEach(card => card.classList.remove('active'));
             const targetCard = document.getElementById('pay-' + method);
             if (targetCard) targetCard.classList.add('active');
+            const amountInput = document.getElementById('input-amount');
+            updateDonateButton(amountInput ? (amountInput.value || 50) : 50);
         };
 
         // 🟢 ตรวจสอบคำหยาบก่อนเปิด Modal ชำระเงิน (Profanity Filter Prevention)

@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="OceanDonate Live Demo Sandbox — ทดลองระบบโดเนท Alert Queue, Gift Effects, Goal, Timer และ Leaderboard แบบเรียลไทม์โดยไม่ต้องเปิด OBS">
+    <title>Live Demo Sandbox | OceanDonate</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Kanit', sans-serif; }
+        :root {
+            --bg: #050811;
+            --panel: rgba(13, 19, 34, 0.88);
+            --border: rgba(148, 163, 184, 0.16);
+            --blue: #3A86FF;
+            --cyan: #5BC0EB;
+            --green: #10b981;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+        .bg-glow { position: fixed; width: 420px; height: 420px; border-radius: 50%; filter: blur(140px); z-index: -1; opacity: 0.16; pointer-events: none; }
+        .glow-a { top: -120px; left: -120px; background: var(--blue); }
+        .glow-b { bottom: -120px; right: -120px; background: var(--cyan); }
+
+        .demo-banner {
+            background: rgba(251, 191, 36, 0.14);
+            border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+            color: #fde68a;
+            text-align: center;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 28px;
+            background: rgba(5, 8, 17, 0.85);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-weight: 700; font-size: 1.2rem; color: #fff; text-decoration: none; }
+        .logo span { color: var(--blue); }
+        .top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-outline {
+            color: var(--text);
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.04);
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-outline:hover { border-color: var(--blue); background: rgba(58, 134, 255, 0.12); }
+
+        .layout {
+            max-width: 1280px;
+            margin: 28px auto;
+            padding: 0 20px 48px;
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 24px;
+        }
+        @media (max-width: 980px) {
+            .layout { grid-template-columns: 1fr; }
+            .topbar { padding: 12px 16px; }
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+        }
+        .card h2 { font-size: 1.15rem; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; color: var(--muted); font-size: 0.88rem; margin-bottom: 6px; }
+        .form-control {
+            width: 100%;
+            padding: 10px 13px;
+            background: rgba(0, 0, 0, 0.42);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .form-control:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.2); }
+
+        .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+        .preset-btn {
+            padding: 8px 4px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.04);
+            color: #fff;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+        .preset-btn.active, .preset-btn:hover { border-color: var(--blue); background: rgba(58, 134, 255, 0.2); }
+
+        .gift-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .gift-btn {
+            padding: 10px 6px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            color: #fff;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .gift-btn .icon { font-size: 1.5rem; display: block; margin-bottom: 2px; }
+        .gift-btn .name { font-size: 0.78rem; display: block; }
+        .gift-btn .price { font-size: 0.72rem; color: var(--cyan); }
+        .gift-btn.active { border-color: var(--blue); background: rgba(58, 134, 255, 0.2); box-shadow: 0 0 12px rgba(58, 134, 255, 0.25); }
+
+        .toggle-row { display: flex; gap: 14px; flex-wrap: wrap; margin: 10px 0 16px; color: var(--muted); font-size: 0.85rem; }
+        .toggle-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .btn-send {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 10px 24px rgba(58, 134, 255, 0.35);
+            transition: 0.2s;
+        }
+        .btn-send:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(58, 134, 255, 0.5); }
+
+        /* OBS Stage */
+        .stage-stack { display: flex; flex-direction: column; gap: 18px; }
+        .obs-stage {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            min-height: 360px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(91, 192, 235, 0.32);
+            background:
+                radial-gradient(circle at 20% 25%, rgba(58, 134, 255, 0.2), transparent 45%),
+                radial-gradient(circle at 80% 70%, rgba(16, 185, 129, 0.14), transparent 45%),
+                linear-gradient(135deg, #0b1224, #070b15);
+            box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.55);
+        }
+        .obs-tag {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(239, 68, 68, 0.9);
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            z-index: 5;
+        }
+        .obs-goal {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(420px, 60%);
+            z-index: 4;
+            text-align: center;
+        }
+        .obs-goal-title { font-size: 0.85rem; font-weight: 600; text-shadow: 0 2px 4px #000; margin-bottom: 4px; }
+        .obs-goal-bar {
+            height: 22px;
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+        .obs-goal-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+            transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .obs-goal-text {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            font-size: 0.74rem;
+            font-weight: 600;
+            text-shadow: 0 1px 3px #000;
+        }
+        .obs-timer {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            text-align: right;
+            z-index: 4;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 8px 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .obs-timer-time {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #22c55e;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.1;
+            text-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+        }
+        .obs-timer-label { font-size: 0.68rem; color: #cbd5e1; }
+        .obs-leaderboard {
+            position: absolute;
+            bottom: 14px;
+            left: 14px;
+            width: 220px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(58, 134, 255, 0.4);
+            border-radius: 12px;
+            padding: 10px 12px;
+            backdrop-filter: blur(8px);
+            z-index: 4;
+        }
+        .obs-lb-title { font-size: 0.82rem; font-weight: 700; color: var(--cyan); border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 5px; margin-bottom: 6px; text-align: center; }
+        .obs-lb-row { display: flex; justify-content: space-between; font-size: 0.78rem; padding: 2px 0; gap: 6px; }
+        .obs-lb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+        .obs-lb-amt { color: #34d399; font-weight: 600; white-space: nowrap; }
+
+        /* Alert & Particles */
+        .fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 6; }
+        .particle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            font-size: 1.8rem;
+            opacity: 0;
+            animation: scatter 1.3s cubic-bezier(.16,.72,.28,1) both;
+        }
+        @keyframes scatter {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+            15% { opacity: 1; }
+            100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.5) rotate(360deg); }
+        }
+        .obs-alert {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.85);
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 7;
+            max-width: 78%;
+            padding: 18px 28px;
+            border-radius: 18px;
+            background: rgba(5, 8, 17, 0.86);
+            border: 1px solid rgba(91, 192, 235, 0.45);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+            pointer-events: none;
+        }
+        .obs-alert.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        .obs-alert-gift { font-size: 2.3rem; line-height: 1.1; margin-bottom: 6px; }
+        .obs-alert-main { font-size: clamp(1.15rem, 2.4vw, 1.7rem); font-weight: 700; }
+        .obs-alert-main .who { color: var(--amber); }
+        .obs-alert-main .amt { color: var(--cyan); }
+        .obs-alert-msg { font-size: clamp(0.9rem, 1.6vw, 1.15rem); color: #e2e8f0; margin-top: 6px; }
+        .obs-idle-hint {
+            position: absolute;
+            top: 54%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: rgba(203, 213, 225, 0.55);
+            font-size: 0.95rem;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .controls-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .control-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .btn-sm {
+            padding: 7px 12px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-sm:hover { border-color: var(--blue); }
+        .btn-sm.danger { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+        .btn-sm.danger:hover { background: rgba(239, 68, 68, 0.2); }
+
+        .log-box {
+            background: #03060e;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            max-height: 185px;
+            overflow-y: auto;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.78rem;
+            line-height: 1.55;
+            color: #93c5fd;
+        }
+        .log-entry { border-bottom: 1px dashed rgba(148, 163, 184, 0.14); padding: 3px 0; }
+        .log-entry .ts { color: #64748b; }
+        .log-entry .ev { color: #34d399; font-weight: 600; }
+
+        .stats-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .stat-mini { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+        .stat-mini .val { font-size: 1.25rem; font-weight: 700; color: #fff; }
+        .stat-mini .lbl { font-size: 0.75rem; color: var(--muted); }
+    </style>
+</head>
+<body>
+    <div class="bg-glow glow-a"></div>
+    <div class="bg-glow glow-b"></div>
+
+    <div class="demo-banner">
+        <i class="fas fa-flask"></i> โหมด Live Demo Sandbox สำหรับทดลองและประเมิน Portfolio — ไม่มีการโอนเงินจริง ไม่ต้องเปิด OBS Studio
+    </div>
+
+    <header class="topbar">
+        <a href="index.html" class="logo">OCEAN<span>DONATE</span> <small style="color:var(--muted);font-weight:400;font-size:0.8rem;">Sandbox</small></a>
+        <div class="top-actions">
+            <a href="index.html" class="btn-outline"><i class="fas fa-home"></i> หน้าแรก</a>
+            <a href="auth.html" class="btn-outline"><i class="fas fa-sign-in-alt"></i> เข้าสู่ระบบ / Dashboard</a>
+        </div>
+    </header>
+
+    <main class="layout">
+        <section class="card">
+            <h2><i class="fas fa-paper-plane" style="color:var(--blue);"></i> จำลองการส่งโดเนท</h2>
+
+            <div class="form-group">
+                <label for="demo-name">ชื่อผู้โดเนท</label>
+                <input type="text" id="demo-name" class="form-control" maxlength="40" value="กรรมการวิศวะฯ" placeholder="เช่น โทนี่">
+            </div>
+
+            <div class="form-group">
+                <label for="demo-amount">จำนวนเงิน (บาท)</label>
+                <div class="presets">
+                    <button type="button" class="preset-btn" data-amt="20">20</button>
+                    <button type="button" class="preset-btn active" data-amt="50">50</button>
+                    <button type="button" class="preset-btn" data-amt="100">100</button>
+                    <button type="button" class="preset-btn" data-amt="500">500</button>
+                </div>
+                <input type="number" id="demo-amount" class="form-control" min="1" max="50000" value="50">
+            </div>
+
+            <div class="form-group">
+                <label>หรือเลือกของขวัญ (Gift Catalog + Particle Effect)</label>
+                <div class="gift-grid" id="gift-grid"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="demo-msg">ข้อความ (อ่านด้วย Thai TTS ได้)</label>
+                <textarea id="demo-msg" class="form-control" rows="2" maxlength="150" placeholder="พิมพ์ข้อความทดสอบ...">สู้ ๆ ครับ โปรเจกต์ยอดเยี่ยมมาก!</textarea>
+            </div>
+
+            <div class="toggle-row">
+                <label><input type="checkbox" id="opt-sound" checked> เสียงแจ้งเตือน (Web Audio)</label>
+                <label><input type="checkbox" id="opt-tts"> อ่านข้อความ (TTS)</label>
+            </div>
+
+            <button type="button" class="btn-send" id="btn-send-demo">
+                <i class="fas fa-bolt"></i> ส่งโดเนทจำลองเข้าคิว OBS
+            </button>
+        </section>
+
+        <section class="stage-stack">
+            <div class="stats-mini">
+                <div class="stat-mini"><div class="val" id="stat-total">0 ฿</div><div class="lbl">ยอดเดโมรวม</div></div>
+                <div class="stat-mini"><div class="val" id="stat-count">0</div><div class="lbl">รายการที่ยืนยัน</div></div>
+                <div class="stat-mini"><div class="val" id="stat-queue">0</div><div class="lbl">คิวรอเล่น (AlertQueue)</div></div>
+            </div>
+
+            <div class="obs-stage" aria-label="หน้าจอจำลอง OBS 16:9">
+                <div class="obs-tag">● LIVE PREVIEW (SIMULATED OBS)</div>
+
+                <div class="obs-goal">
+                    <div class="obs-goal-title">เป้าหมายค่าอุปกรณ์สตรีม</div>
+                    <div class="obs-goal-bar">
+                        <div class="obs-goal-fill" id="goal-fill"></div>
+                        <div class="obs-goal-text" id="goal-text">0 / 1,000 บาท (0%)</div>
+                    </div>
+                </div>
+
+                <div class="obs-timer">
+                    <div class="obs-timer-time" id="timer-display">01:00:00</div>
+                    <div class="obs-timer-label" id="timer-label">ทุก 1 บาท = +10 วินาที</div>
+                </div>
+
+                <div class="obs-leaderboard">
+                    <div class="obs-lb-title">🏆 Top Donators</div>
+                    <div id="lb-list"><div style="color:#94a3b8;font-size:0.76rem;text-align:center;">ยังไม่มีรายการ</div></div>
+                </div>
+
+                <div class="obs-idle-hint" id="idle-hint">
+                    <i class="fas fa-broadcast-tower" style="font-size:2rem;margin-bottom:8px;display:block;"></i>
+                    กดปุ่ม <strong>“ส่งโดเนทจำลองเข้าคิว OBS”</strong> ทางซ้ายเพื่อดู Alert สด
+                </div>
+
+                <div class="fx-layer" id="fx-layer"></div>
+
+                <div class="obs-alert" id="alert-box" role="status" aria-live="polite">
+                    <div class="obs-alert-gift" id="alert-gift">🎉</div>
+                    <div class="obs-alert-main">
+                        <span class="who" id="alert-name">-</span> โดเนทมา <span class="amt" id="alert-amount">0 บาท</span>
+                    </div>
+                    <div class="obs-alert-msg" id="alert-msg"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="controls-bar" style="margin-bottom:12px;">
+                    <h2 style="margin:0;"><i class="fas fa-sliders-h" style="color:var(--cyan);"></i> ควบคุมคิวแจ้งเตือน (Alert Queue Controls)</h2>
+                    <div class="control-group">
+                        <span id="queue-status" style="font-size:0.84rem;color:var(--green);">● กำลังเล่นตามปกติ</span>
+                        <button type="button" class="btn-sm" id="btn-pause"><i class="fas fa-pause"></i> พักคิว</button>
+                        <button type="button" class="btn-sm" id="btn-resume"><i class="fas fa-play"></i> เล่นต่อ</button>
+                        <button type="button" class="btn-sm" id="btn-skip"><i class="fas fa-forward"></i> ข้าม Alert</button>
+                        <button type="button" class="btn-sm danger" id="btn-reset"><i class="fas fa-undo"></i> รีเซ็ต Sandbox</button>
+                    </div>
+                </div>
+                <div class="log-box" id="event-log" aria-label="บันทึก Event แบบเรียลไทม์"></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const GIFTS = [
+            { id: '', name: 'โดเนททั่วไป', icon: '💝', price: null, glyph: '✦' },
+            { id: 'rocket', name: 'จรวด', icon: '🚀', price: 100, glyph: '✨' },
+            { id: 'crown', name: 'มงกุฎ', icon: '👑', price: 300, glyph: '🪙' },
+            { id: 'firework', name: 'ดอกไม้ไฟ', icon: '🎆', price: 500, glyph: '✹' },
+            { id: 'heart', name: 'หัวใจ', icon: '💖', price: 50, glyph: '💖' },
+            { id: 'dolphin', name: 'โลมา', icon: '🐬', price: 150, glyph: '💧' }
+        ];
+
+        const GOAL_TARGET = 1000;
+        let selectedGift = GIFTS[0];
+        let totalAmount = 0;
+        let donationCount = 0;
+        let timerSeconds = 3600;
+        let donors = new Map();
+        let alertQueue = [];
+        let activeAlert = null;
+        let activeTimeout = null;
+        let isPaused = false;
+
+        const el = (id) => document.getElementById(id);
+
+        function addLog(eventName, detail) {
+            const box = el('event-log');
+            const row = document.createElement('div');
+            row.className = 'log-entry';
+            const ts = document.createElement('span');
+            ts.className = 'ts';
+            ts.textContent = `[${new Date().toLocaleTimeString('th-TH')}] `;
+            const ev = document.createElement('span');
+            ev.className = 'ev';
+            ev.textContent = `${eventName} `;
+            const msg = document.createElement('span');
+            msg.textContent = detail;
+            row.append(ts, ev, msg);
+            box.prepend(row);
+            while (box.children.length > 30) box.lastChild.remove();
+        }
+
+        function formatTime(sec) {
+            const s = Math.max(0, Math.floor(sec));
+            return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60]
+                .map(n => String(n).padStart(2, '0')).join(':');
+        }
+
+        function renderStats() {
+            el('stat-total').textContent = `${totalAmount.toLocaleString()} ฿`;
+            el('stat-count').textContent = donationCount.toLocaleString();
+            el('stat-queue').textContent = alertQueue.length + (activeAlert ? 1 : 0);
+
+            const pct = Math.min(100, (totalAmount / GOAL_TARGET) * 100);
+            el('goal-fill').style.width = `${pct}%`;
+            el('goal-text').textContent = `${totalAmount.toLocaleString()} / ${GOAL_TARGET.toLocaleString()} บาท (${Math.round(pct)}%)`;
+            el('timer-display').textContent = formatTime(timerSeconds);
+
+            const lb = el('lb-list');
+            lb.replaceChildren();
+            const top = [...donors.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+            if (!top.length) {
+                const empty = document.createElement('div');
+                empty.style.cssText = 'color:#94a3b8;font-size:0.76rem;text-align:center;';
+                empty.textContent = 'ยังไม่มีรายการ';
+                lb.appendChild(empty);
+            } else {
+                top.forEach(([name, amount], idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'obs-lb-row';
+                    const medal = idx === 0 ? '👑 ' : idx === 1 ? '🥈 ' : idx === 2 ? '🥉 ' : `#${idx + 1} `;
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'obs-lb-name';
+                    nameSpan.textContent = medal + name;
+                    const amtSpan = document.createElement('span');
+                    amtSpan.className = 'obs-lb-amt';
+                    amtSpan.textContent = `${amount.toLocaleString()} ฿`;
+                    row.append(nameSpan, amtSpan);
+                    lb.appendChild(row);
+                });
+            }
+        }
+
+        function playSound() {
+            if (!el('opt-sound').checked) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+                gain.connect(ctx.destination);
+                const osc = ctx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.1);
+                osc.frequency.setValueAtTime(783.99, now + 0.2);
+                osc.connect(gain);
+                osc.start(now);
+                osc.stop(now + 0.55);
+            } catch (_) {}
+        }
+
+        function spawnParticles(glyph) {
+            const layer = el('fx-layer');
+            layer.replaceChildren();
+            const vectors = [[-220,-130],[-140,-170],[-50,-150],[70,-165],[170,-120],[230,-40],[190,85],[90,145],[-20,150],[-130,130],[-210,55],[-180,-35]];
+            vectors.forEach(([x, y], i) => {
+                const p = document.createElement('span');
+                p.className = 'particle';
+                p.textContent = glyph;
+                p.style.setProperty('--tx', `${x}px`);
+                p.style.setProperty('--ty', `${y}px`);
+                p.style.animationDelay = `${(i % 4) * 0.04}s`;
+                layer.appendChild(p);
+            });
+            setTimeout(() => layer.replaceChildren(), 1500);
+        }
+
+        function pumpQueue() {
+            renderStats();
+            if (isPaused || activeAlert || !alertQueue.length) {
+                el('idle-hint').style.display = activeAlert ? 'none' : 'block';
+                return;
+            }
+            activeAlert = alertQueue.shift();
+            el('idle-hint').style.display = 'none';
+            el('alert-gift').textContent = activeAlert.gift.icon;
+            el('alert-name').textContent = activeAlert.name;
+            el('alert-amount').textContent = `${activeAlert.amount.toLocaleString()} บาท`;
+            el('alert-msg').textContent = activeAlert.message;
+            el('alert-box').classList.add('show');
+            playSound();
+            spawnParticles(activeAlert.gift.glyph);
+            addLog('show_alert', `เล่นคิว: ${activeAlert.name} (${activeAlert.amount} ฿)`);
+
+            if (el('opt-tts').checked && window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(`${activeAlert.name} โดเนทมา ${activeAlert.amount} บาท ${activeAlert.message}`);
+                u.lang = 'th-TH';
+                window.speechSynthesis.speak(u);
+            }
+
+            renderStats();
+            activeTimeout = setTimeout(() => finishCurrentAlert('played'), 3600);
+        }
+
+        function finishCurrentAlert(reason) {
+            if (!activeAlert) return;
+            clearTimeout(activeTimeout);
+            activeTimeout = null;
+            el('alert-box').classList.remove('show');
+            if (reason === 'paused') {
+                alertQueue.unshift(activeAlert);
+                addLog('pause_alerts', `หยุดและคืน "${activeAlert.name}" ไว้หน้าคิว`);
+            } else {
+                addLog('alert_finished', `status=${reason} (${activeAlert.name})`);
+            }
+            activeAlert = null;
+            renderStats();
+            if (!isPaused) setTimeout(pumpQueue, 350);
+            else el('idle-hint').style.display = 'block';
+        }
+
+        // Render gifts
+        const giftGrid = el('gift-grid');
+        GIFTS.forEach((gift, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `gift-btn${idx === 0 ? ' active' : ''}`;
+            const icon = document.createElement('span'); icon.className = 'icon'; icon.textContent = gift.icon;
+            const name = document.createElement('span'); name.className = 'name'; name.textContent = gift.name;
+            const price = document.createElement('span'); price.className = 'price'; price.textContent = gift.price ? `${gift.price} ฿` : 'กำหนดเอง';
+            btn.append(icon, name, price);
+            btn.addEventListener('click', () => {
+                selectedGift = gift;
+                document.querySelectorAll('.gift-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const amtInput = el('demo-amount');
+                if (gift.price) {
+                    amtInput.value = gift.price;
+                    amtInput.disabled = true;
+                } else {
+                    amtInput.disabled = false;
+                }
+            });
+            giftGrid.appendChild(btn);
+        });
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedGift = GIFTS[0];
+                document.querySelectorAll('.gift-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+                el('demo-amount').disabled = false;
+                el('demo-amount').value = btn.dataset.amt;
+                document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b === btn));
+            });
+        });
+
+        el('btn-send-demo').addEventListener('click', () => {
+            const name = (el('demo-name').value || 'ผู้ไม่ประสงค์ออกนาม').trim().slice(0, 40);
+            const amount = Math.max(1, Math.min(50000, Number(el('demo-amount').value) || 50));
+            const message = (el('demo-msg').value || '').trim().slice(0, 150);
+
+            totalAmount += amount;
+            donationCount += 1;
+            timerSeconds += amount * 10;
+            donors.set(name, (donors.get(name) || 0) + amount);
+            alertQueue.push({ name, amount, message, gift: selectedGift });
+
+            addLog('donation_demo', `${name} +${amount} ฿ (+${amount * 10}s Timer, queue=${alertQueue.length})`);
+            pumpQueue();
+        });
+
+        el('btn-pause').addEventListener('click', () => {
+            isPaused = true;
+            el('queue-status').textContent = '⏸ พักคิวแจ้งเตือนอยู่ (รายการใหม่จะถูกเก็บเข้าคิว)';
+            el('queue-status').style.color = '#fbbf24';
+            if (activeAlert) finishCurrentAlert('paused');
+            else addLog('pause_alerts', 'พักคิวเรียบร้อย');
+        });
+
+        el('btn-resume').addEventListener('click', () => {
+            isPaused = false;
+            el('queue-status').textContent = '● กำลังเล่นตามปกติ';
+            el('queue-status').style.color = '#10b981';
+            addLog('resume_alerts', 'เปิดเล่นคิวต่อ');
+            pumpQueue();
+        });
+
+        el('btn-skip').addEventListener('click', () => {
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+            if (activeAlert) finishCurrentAlert('skipped');
+            else if (alertQueue.length) {
+                const dropped = alertQueue.shift();
+                addLog('skip_current_alert', `ข้ามรายการที่รออยู่: ${dropped.name}`);
+                renderStats();
+            } else {
+                addLog('skip_current_alert', 'ไม่มี Alert ในคิว');
+            }
+        });
+
+        el('btn-reset').addEventListener('click', () => {
+            clearTimeout(activeTimeout);
+            activeTimeout = null;
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+            totalAmount = 0; donationCount = 0; timerSeconds = 3600;
+            donors.clear(); alertQueue = []; activeAlert = null; isPaused = false;
+            el('alert-box').classList.remove('show');
+            el('fx-layer').replaceChildren();
+            el('queue-status').textContent = '● กำลังเล่นตามปกติ';
+            el('queue-status').style.color = '#10b981';
+            el('event-log').replaceChildren();
+            addLog('reset_sandbox', 'รีเซ็ตข้อมูลเดโมทั้งหมดแล้ว');
+            renderStats();
+        });
+
+        setInterval(() => {
+            if (timerSeconds > 0 && donationCount > 0) {
+                timerSeconds -= 1;
+                el('timer-display').textContent = formatTime(timerSeconds);
+            }
+        }, 1000);
+
+        addLog('sandbox_ready', 'พร้อมจำลอง AlertQueue, Goal, Timer และ Leaderboard');
+        renderStats();
+    </script>
+</body>
+</html>
